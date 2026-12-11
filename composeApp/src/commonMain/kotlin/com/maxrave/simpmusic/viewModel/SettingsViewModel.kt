@@ -33,6 +33,8 @@ import com.maxrave.logger.LogLevel
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.expect.isOnUnmeteredNetwork
 import com.maxrave.simpmusic.ui.component.LiquidGlassLook
+import com.maxrave.simpmusic.Platform
+import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -231,7 +233,7 @@ class SettingsViewModel(
     private var _backupDownloaded: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val backupDownloaded: StateFlow<Boolean> = _backupDownloaded
 
-    private var _enableLiquidGlass: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private var _enableLiquidGlass: MutableStateFlow<Boolean> = MutableStateFlow(getPlatform() == Platform.iOS)
     val enableLiquidGlass: StateFlow<Boolean> = _enableLiquidGlass
 
     private val _titleMarquee = MutableStateFlow(true)

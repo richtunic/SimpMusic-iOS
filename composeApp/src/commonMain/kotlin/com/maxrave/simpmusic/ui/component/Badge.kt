@@ -1,23 +1,29 @@
 package com.maxrave.simpmusic.ui.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.maxrave.simpmusic.Platform
+import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.icon.Explicit
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.theme.typo
@@ -27,36 +33,64 @@ import simpmusic.composeapp.generated.resources.ai
 
 @Composable
 fun ExplicitBadge(modifier: Modifier = Modifier) {
+    val isIos = getPlatform() == Platform.iOS
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = SimpIcons.Explicit,
-            "Explicit",
-            tint = Color.LightGray,
+            contentDescription = "Explicit",
+            modifier = if (isIos) Modifier.size(16.dp) else Modifier,
+            tint = if (isIos) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f) else Color.LightGray,
         )
     }
 }
 
 @Composable
 fun AIBadge() {
-    Box(
-        modifier = Modifier.height(24.dp)
-            .padding(3.dp)
-            .wrapContentWidth()
-            .clip(RoundedCornerShape(2.dp))
-            .background(Color.LightGray),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            text = stringResource(Res.string.ai),
-            color = { Color.Black },
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 6.sp),
-            style = typo().labelSmall,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
+    val isIos = getPlatform() == Platform.iOS
+    if (isIos) {
+        val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+        Box(
+            modifier =
+                Modifier
+                    .height(18.dp)
+                    .wrapContentWidth()
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
+                    .border(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f), RoundedCornerShape(5.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = stringResource(Res.string.ai),
+                color = { textColor },
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 7.sp),
+                style = typo().labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.padding(horizontal = 6.dp),
+            )
+        }
+    } else {
+        Box(
+            modifier =
+                Modifier
+                    .height(24.dp)
+                    .padding(3.dp)
+                    .wrapContentWidth()
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Color.LightGray),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = stringResource(Res.string.ai),
+                color = { Color.Black },
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 6.sp),
+                style = typo().labelSmall,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
     }
 }
 

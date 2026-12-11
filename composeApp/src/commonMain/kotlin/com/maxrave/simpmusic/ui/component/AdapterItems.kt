@@ -1207,6 +1207,7 @@ fun HomeItemVideo(
  */
 @Composable
 internal fun LiveBadge(modifier: Modifier = Modifier) {
+    val isIos = getPlatform() == Platform.iOS
     Text(
         text = stringResource(Res.string.live_badge),
         style = typo().bodySmall.copy(fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold),
@@ -1214,9 +1215,11 @@ internal fun LiveBadge(modifier: Modifier = Modifier) {
         maxLines = 1,
         modifier =
             modifier
-                // YouTube's own live red, so the chip reads the same as on the web.
-                .background(LiveBadgeRed, RoundedCornerShape(2.dp))
-                .padding(horizontal = 3.dp),
+                .background(
+                    if (isIos) Color(0xFFFF3B30) else LiveBadgeRed,
+                    RoundedCornerShape(if (isIos) 5.dp else 2.dp),
+                )
+                .padding(horizontal = if (isIos) 5.dp else 3.dp, vertical = if (isIos) 1.dp else 0.dp),
     )
 }
 

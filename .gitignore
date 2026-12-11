@@ -49,3 +49,7 @@ sentry.properties
 # Conveyor output directory
 /output/
 /.openidea/
+
+# iOS IPA build outputs
+dist/
+iosApp/build/

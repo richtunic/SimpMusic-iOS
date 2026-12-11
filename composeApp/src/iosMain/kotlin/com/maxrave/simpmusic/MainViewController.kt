@@ -40,10 +40,6 @@ import com.maxrave.simpmusic.di.viewModelModule
 import com.maxrave.simpmusic.utils.VersionManager
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
-import io.sentry.kotlin.multiplatform.Scope
-import io.sentry.kotlin.multiplatform.Sentry
-import com.maxrave.domain.data.player.PlayerError
-import com.maxrave.domain.utils.Telemetry
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import androidx.lifecycle.ViewModelStore
@@ -66,19 +62,7 @@ private fun initializeIosApp() {
     com.maxrave.data.io.migrateIosStorage()
     com.maxrave.simpmusic.viewModel.applyPendingIosRestore()
     Logger.enableFileLogging(fileDir() + "/logs")
-    // Crash reporting with iOS's own DSN, empty (off) when local.properties has none.
-    if (BuildKonfig.sentryDsnIos.isNotEmpty()) {
-        Sentry.init { options ->
-            options.dsn = BuildKonfig.sentryDsnIos
-            options.release = "com.maxrave.simpmusic@${BuildKonfig.versionName}"
-            // As on Android and Desktop, so a Debug run's crashes and metrics stay out of production numbers.
-            options.environment = if (isDebugBinary()) "development" else "production"
-            options.sendDefaultPii = true
-            // sentry-cocoa reports every 5xx NSURLSession response as an error; Android reports none.
-            options.enableCaptureFailedRequests = false
-        }
-        sentryBridge?.appOpen()
-    }
+    // Telemetry and crash reporting are disabled in this build.
     // Before startKoin, as on Android (SimpMusicApplication): the repositories read these once.
     configLastfm(BuildKonfig.lastfmApiKey, BuildKonfig.lastfmSecret)
     configDiscord(BuildKonfig.discordClientId)
@@ -97,23 +81,7 @@ private fun startIosKoin() {
         ))
         loadKoinModules(viewModelModule)
     }
-    // Here rather than once at launch: restartIosApp builds a new handler each time it starts Koin again.
-    if (BuildKonfig.sentryDsnIos.isNotEmpty()) {
-        getKoin().get<MediaPlayerHandler>().pushPlayerError = ::reportPlayerError
-    }
     VersionManager.initialize()
-}
-
-// As Android's crashlytics pushPlayerError: the stack trace when the player gave one; otherwise the old
-// message, so those issues keep grouping. Sent with crash reports, whatever the usage-statistics switch says.
-private fun reportPlayerError(error: PlayerError) {
-    val tags: (Scope) -> Unit = { scope -> Telemetry.playerErrorTags(error).forEach { (key, value) -> scope.setTag(key, value) } }
-    val cause = error.cause
-    if (cause != null) {
-        Sentry.captureException(cause, tags)
-    } else {
-        Sentry.captureMessage("Player Error: ${error.message}, code: ${error.errorCode}, code name: ${error.errorCodeName}", tags)
-    }
 }
 
 // Set by restartIosApp; while it holds a value the UI is down and the app is being rebuilt.

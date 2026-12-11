@@ -60,6 +60,8 @@ fun LyricsPromoLine(
     height: Dp = 48.dp,
     sharedViewModel: SharedViewModel = koinInject(),
 ) {
+    // Promo lines are disabled in this build.
+    return
     val promos by remember(sharedViewModel) { sharedViewModel.cachedLyricsPromos() }
         .collectAsStateWithLifecycle(emptyList())
     // Followed, not read once: the line can be on two pages at once (the Apple Music lyrics tab stays
